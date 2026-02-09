@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Para sa Aking Mahal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:ital@0;1&display=swap" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            background-color: #0a0a0a; /* Pure black para mysterious */
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Playfair Display', serif;
+            overflow: hidden;
+            color: #e2c17c;
+        }
+
+        /* Siguradong nasa likod ang stars at hindi nakakaharang */
+        canvas { 
+            position: fixed; top: 0; left: 0; 
+            z-index: -1; pointer-events: none; 
+        }
+
+        #main-container {
+            position: relative;
+            z-index: 9999; /* Pinaka-ibabaw */
+            text-align: center;
+            width: 100%;
+        }
+
+        .heart-icon {
+            font-size: 100px;
+            cursor: pointer;
+            display: inline-block;
+            animation: pulse 2s infinite;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        #valentine-card {
+            display: none;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid #e2c17c;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            margin: 0 20px;
+        }
+
+        .couple-img {
+            width: 150px; height: 150px;
+            object-fit: cover; border-radius: 50%;
+            border: 2px solid #e2c17c;
+            margin-bottom: 20px; display: none;
+        }
+
+        h1 { font-family: 'Great Vibes', cursive; font-size: 3rem; margin: 0; }
+
+        .btn-group {
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            border-radius: 30px;
+            border: 1px solid #e2c17c;
+            background: rgba(226, 193, 124, 0.1);
+            color: #e2c17c;
+            font-size: 1.2rem;
+            cursor: pointer;
+            width: 200px;
+            z-index: 10000;
+        }
+
+        #noBtn { border: none; background: transparent; color: gray; font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+    <canvas id="stars"></canvas>
+    <audio id="player" loop><source src="music.mp3" type="audio/mpeg"></audio>
+
+    <div id="main-container">
+        <div id="start-screen" onclick="showCard()">
+            <div class="heart-icon">❤️</div>
+            <p style="letter-spacing: 3px; font-size: 0.8rem;">PARA SA MAHAL KO<br>(Tap the Heart)</p>
+        </div>
+
+        <div id="valentine-card">
+            <img src="us.jpg" id="photo" class="couple-img">
+            <div id="quiz">
+                <h1>Will you be mine?</h1>
+                <div class="btn-group">
+                    <button id="yesBtn" onclick="celebrate()">YES</button>
+                    <button id="noBtn" onclick="moveNo()">NO</button>
+                </div>
+            </div>
+            <div id="finale" style="display:none; font-family:'Great Vibes'; font-size:3rem;"></div>
+        </div>
+    </div>
+
+    <script>
+        // Start logic
+        function showCard() {
+            // Play Music
+            const music = document.getElementById('player');
+            music.play().catch(() => {});
+
+            // Switch views
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('valentine-card').style.display = 'block';
+            
+            // Start stars AFTER click
+            initStars();
+            drawStars();
+        }
+
+        // Star logic
+        const canvas = document.getElementById('stars');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        function initStars() {
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            for(let i=0; i<100; i++) stars.push({x:Math.random()*canvas.width, y:Math.random()*canvas.height, s:Math.random()*2, o:Math.random()});
+        }
+        function drawStars() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            stars.forEach(s => {
+                ctx.fillStyle = rgba(226,193,124,${s.o});
+                ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, Math.PI*2); ctx.fill();
+                s.o += (Math.random()-0.5)*0.05;
+                if(s.o<0) s.o=0; if(s.o>1) s.o=1;
+            });
+            requestAnimationFrame(drawStars);
+        }
+
+        // Button logic
+        let size = 1;
+        function moveNo() {
+            size += 0.5;
+            document.getElementById('yesBtn').style.transform = scale(${size});
+        }
+
+        function celebrate() {
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('photo').style.display = 'inline-block';
+            const f = document.getElementById('finale');
+            f.style.display = 'block';
+            let t = "i love u sm mahal ❤️";
+            let i = 0;
+            function type() {
+                if(i<t.length) { f.innerHTML += t.charAt(i); i++; setTimeout(type, 150); }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
